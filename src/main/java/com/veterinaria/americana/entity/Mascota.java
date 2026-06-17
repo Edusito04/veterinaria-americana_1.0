@@ -20,7 +20,7 @@ public class Mascota {
     @Column(nullable = false)
     private String nombre;
 
-    private String especie; // Perro, Gato, Ave, etc.
+    private String especie; 
     private String raza;
     private int edad;
 

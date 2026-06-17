@@ -4,66 +4,185 @@
     <meta charset="UTF-8">
     <title>Mi Panel - Veterinaria Americana</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+        }
+        /* Navbar personalizado */
+        .navbar-custom {
+            background-color: #0c1a30;
+            padding: 15px 0;
+        }
+        /* Header estético para mascotas */
+        .mascotas-header {
+            color: #0c1a30;
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .paw-icon {
+            color: #ffc107;
+            font-size: 2.2rem;
+            margin-right: 15px;
+        }
+        /* Diseño de Tarjetas de Mascotas Modernas */
+        .mascota-card {
+            border: none;
+            border-radius: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+        .mascota-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(12, 26, 48, 0.1);
+        }
+        .mascota-card::before {
+            content: '🐾';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-size: 8rem;
+            color: #f8f9fa;
+            opacity: 0.5;
+            z-index: 0;
+        }
+        .card-body-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mascota-info h4 {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .mascota-meta {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .badge-species {
+            background-color: #e6f7ff;
+            color: #007bff;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            border-radius: 30px;
+            margin-right: 8px;
+        }
+        /* Botones estéticos redondeados (Cápsula) */
+        .btn-capsule {
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .btn-capsule-success {
+            background-color: #ffc107;
+            color: #0c1a30;
+            border: none;
+        }
+        .btn-capsule-success:hover {
+            background-color: #e0a800;
+            transform: scale(1.03);
+            color: #0c1a30;
+        }
+        .btn-capsule-primary {
+            background-color: #007bff;
+            border: none;
+        }
+        .btn-capsule-primary:hover {
+            background-color: #0056b3;
+            transform: scale(1.03);
+        }
+        .btn-action {
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" th:href="@{/cliente/panel}">🏥 Panel Cliente</a>
-            <div class="navbar-nav ms-auto">
-                <span class="nav-link text-light me-3" th:text="'Hola, ' + ${usuario.nombre}">Cliente</span>
+            <a class="navbar-brand fw-bold" th:href="@{/cliente/panel}">
+                <i class="bi bi-heart-pulse-fill me-2 text-warning"></i> Mi Panel Veterinario
+            </a>
+            <div class="navbar-nav ms-auto align-items-center">
+                <span class="nav-link text-white me-3 small d-flex align-items-center gap-1" th:text="'Hola, ' + ${usuario.nombre}">Cliente</span>
                 <form th:action="@{/logout}" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Cerrar Sesión</button>
+                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold">Salir</button>
                 </form>
             </div>
         </div>
     </nav>
 
     <div class="container my-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold text-secondary">🐾 Mis Mascotas</h2>
-            <div>
-                <a th:href="@{/cliente/mascota/nuevo}" class="btn btn-success me-2">+ Registrar Mascota</a>
-                <a th:href="@{/cliente/agenda/nuevo}" class="btn btn-primary">📅 Agendar Consulta</a>
+        
+        <div th:if="${param.agendaExito}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 p-3 mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                <div>¡Tu consulta ha sido agendada con éxito en el sistema transaccional!</div>
             </div>
-        </div>
-
-        <div th:if="${param.agendaExito}" class="alert alert-success alert-dismissible fade show" role="alert">
-            ¡Tu consulta ha sido agendada con éxito de manera transaccional!
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-0">
-                <table class="table table-hover align-middle mb-0" th:if="${not #lists.isEmpty(mascotas)}">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4">Nombre</th>
-                            <th>Especie</th>
-                            <th>Raza</th>
-                            <th>Edad</th>
-                            <th class="text-end pe-4">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="mascota : ${mascotas}">
-                            <td class="fw-bold text-primary ps-4" th:text="${mascota.nombre}">Firulais</td>
-                            <td th:text="${mascota.especie}">Perro</td>
-                            <td th:text="${mascota.raza}">Pug</td>
-                            <td th:text="${mascota.edad} + ' años'">3 años</td>
-                            <td class="text-end pe-4">
-                                <a th:href="@{/cliente/mascota/historial/{id}(id=${mascota.id})}" class="btn btn-sm btn-outline-secondary">📜 Historial y Vacunas</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                
-                <div class="text-center py-5" th:if="${#lists.isEmpty(mascotas)}">
-                    <p class="text-muted my-2">Aún no has registrado ninguna mascota en el sistema.</p>
-                    <a th:href="@{/cliente/mascota/nuevo}" class="btn btn-sm btn-outline-success mt-2">Registrar mi primera mascota</a>
-                </div>
+        <div class="mascotas-header">
+            <i class="bi bi-paw-fill paw-icon"></i>
+            <div>
+                <h2 class="fw-bold m-0">Tus Engreídos</h2>
+                <p class="text-muted small m-0">Gestiona los perfiles clínicos de tus mascotas registradas</p>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <a th:href="@{/cliente/mascota/nuevo}" class="btn btn-capsule btn-capsule-success shadow-sm">+ Registrar Mascota</a>
+                <a th:href="@{/cliente/agenda/nuevo}" class="btn btn-capsule btn-capsule-primary shadow-sm text-white">📅 Agendar Consulta</a>
             </div>
         </div>
+
+        <div th:if="${not #lists.isEmpty(mascotas)}">
+            <div class="row">
+                <tr th:each="mascota : ${mascotas}">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card mascota-card p-3">
+                            <div class="card-body-content">
+                                <div class="mascota-info">
+                                    <h4 class="text-primary" th:text="${mascota.nombre}">Firulais</h4>
+                                    <div class="mascota-meta d-flex align-items-center">
+                                        <span class="badge-species text-capitalize" th:text="${mascota.especie}">Perro</span>
+                                        <span class="text-secondary text-capitalize" th:text="${mascota.raza}">Pug</span>
+                                        <span class="ms-3 small" th:text="${mascota.edad} + ' años'">3 años</span>
+                                    </div>
+                                </div>
+                                <div class="mascota-actions">
+                                    <a th:href="@{/cliente/mascota/historial/{id}(id=${mascota.id})}" class="btn btn-sm btn-outline-secondary btn-action shadow-sm">
+                                        <i class="bi bi-file-earmark-medical me-1"></i> Historial y Vacunas
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </tr>
+            </div>
+        </div>
+        
+        <div class="text-center py-5 rounded-4 bg-white shadow-sm" th:if="${#lists.isEmpty(mascotas)}">
+            <i class="bi bi-paw text-muted display-1"></i>
+            <h5 class="fw-bold text-secondary mt-3 mb-1">Aún no tienes mascotas registradas</h5>
+            <p class="text-muted small mb-4">Comienza registrando a tu primera mascota para acceder a todos los servicios clínicos.</p>
+            <a th:href="@{/cliente/mascota/nuevo}" class="btn btn-capsule btn-capsule-success px-4 fw-bold">+ Registrar mi primera mascota</a>
+        </div>
+        
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

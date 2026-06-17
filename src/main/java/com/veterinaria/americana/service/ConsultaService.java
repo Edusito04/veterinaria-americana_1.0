@@ -14,16 +14,15 @@ import java.util.List;
 public class ConsultaService {
 
     @Autowired
-    private ConsultaRepository consultaRepository; // Conexión obligatoria con el repositorio
-
-    // CASO DE USO TRANSACCIONAL: Agendar una cita médica
+    private ConsultaRepository consultaRepository; 
+   
     @Transactional
     public Consulta agendarCita(Consulta consulta) {
         consulta.setEstado("PENDIENTE");
         return consultaRepository.save(consulta);
     }
 
-    // CASO DE USO TRANSACCIONAL: Registrar datos de atención y tratamiento (Veterinario)
+    
     @Transactional
     public Consulta registrarAtencion(Long consultaId, String diagnostico, String tratamiento, String vacunas) {
         Consulta consulta = consultaRepository.findById(consultaId)
@@ -32,29 +31,103 @@ public class ConsultaService {
         consulta.setDiagnostico(diagnostico);
         consulta.setTratamiento(tratamiento);
         consulta.setHistorialVacunacion(vacunas);
-        consulta.setEstado("ATENDIDA"); // Cambia el estado de la transacción de forma segura
+        consulta.setEstado("ATENDIDA"); 
         
         return consultaRepository.save(consulta);
     }
 
-    // CONSULTA 1: Historial por mascota
+  
     public List<Consulta> obtenerHistorialMascota(Long mascotaId) {
         return consultaRepository.findByMascotaIdOrderByFechaHoraDesc(mascotaId);
     }
 
-    // CONSULTA 2: Ver calendario/citas del día de hoy
- // Reemplaza SOLO este método en tu ConsultaService
-    public List<Consulta> obtenerCitasDelDia() {
-        // En lugar de usar .atTime(23, 59, 59), calculamos el rango sumando un día completo de forma nativa
-        LocalDateTime inicio = LocalDate.now().atStartOfDay(); // 00:00:00 de hoy
-        LocalDateTime fin = inicio.plusDays(1);                // 00:00:00 de mañana
+   
+ 
+    public List<Consulta> obtenerCitasDelDia(String estado) {
+        LocalDateTime inicio = LocalDate.now().atStartOfDay(); 
+        LocalDateTime fin = inicio.plusDays(1);               
         
-        // Esto evita errores de conversión de milisegundos en la base de datos
-        return consultaRepository.findByFechaHoraBetween(inicio, fin);
+       
+        if (estado == null || estado.isEmpty() || "TODOS".equalsIgnoreCase(estado)) {
+            return consultaRepository.findByFechaHoraBetween(inicio, fin);
+        }
+        
+  
+        return consultaRepository.findByEstadoAndFechaHoraBetween(estado.toUpperCase(), inicio, fin);
     }
 
-    // REPORTE: Citas atendidas en rango de fechas
+   
     public List<Consulta> generarReporteCitasAtendidas(LocalDateTime inicio, LocalDateTime fin) {
         return consultaRepository.findByEstadoAndFechaHoraBetween("ATENDIDA", inicio, fin);
+    }
+ 
+
+    public long obtenerCantidadCitasHoy() {
+        LocalDateTime inicio = LocalDate.now().atStartOfDay(); 
+        LocalDateTime fin = inicio.plusDays(1);               
+        return consultaRepository.contarCitasEnRango(inicio, fin);
+    }
+
+    public long obtenerCantidadCitasMes() {
+        LocalDateTime inicio = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime fin = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()).atStartOfDay().plusDays(1);
+        return consultaRepository.contarCitasEnRango(inicio, fin);
+    }
+
+    public List<Object[]> obtenerReportePorTipo() {
+        return consultaRepository.contarCitasPorTipoMascota();
+    }
+
+    public List<Object[]> obtenerReportePorRaza() {
+        return consultaRepository.contarCitasPorRazaMascota();
+    }
+    public List<String> obtenerHorariosDisponibles(String fechaStr) {
+       
+        List<String> todosLosHorarios = List.of(
+            "09:00",  "11:00", "13:00", "15:00", "17:00", "19:00"
+        );
+        
+        if (fechaStr == null || fechaStr.isEmpty()) {
+            return todosLosHorarios; 
+        }
+        
+        List<String> horariosDisponibles = new java.util.ArrayList<>();
+        
+        try {
+         
+            java.time.LocalDate fechaElegida = java.time.LocalDate.parse(fechaStr);
+            
+            
+            LocalDateTime inicioDia = fechaElegida.atStartOfDay();
+            LocalDateTime finDia = fechaElegida.atTime(23, 59, 59);
+            
+           
+            List<Consulta> citasOcupadasDelDia = consultaRepository.buscarCitasDelDia(inicioDia, finDia);
+            
+         
+            for (String turno : todosLosHorarios) {
+                java.time.LocalTime horaTurno = java.time.LocalTime.parse(turno);
+                
+                boolean estaOcupado = false;
+                for (Consulta cita : citasOcupadasDelDia) {
+                  
+                    if (cita.getFechaHora().toLocalTime().equals(horaTurno)) {
+                        estaOcupado = true;
+                        break; 
+                    }
+                }
+                
+                
+                if (!estaOcupado) {
+                    horariosDisponibles.add(turno);
+                }
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            return todosLosHorarios;
+        }
+        
+        return horariosDisponibles;
     }
 }

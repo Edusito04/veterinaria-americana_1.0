@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -27,7 +28,7 @@ public class ClienteController {
     @Autowired
     private UsuarioService usuarioService;
 
-    // 1. Panel de usuario principal
+    
     @GetMapping("/panel")
     public String panelCliente(Principal principal, Model model) {
         Usuario cliente = usuarioService.buscarPorEmail(principal.getName());
@@ -38,14 +39,14 @@ public class ClienteController {
         return "cliente/panel"; 
     }
 
-    // 2. Registrar Mascota (Formulario)
+    
     @GetMapping("/mascota/nuevo")
     public String mostrarFormMascota(Model model) {
         model.addAttribute("mascota", new Mascota());
         return "cliente/registrar-mascota";
     }
 
-    // 3. Guardar Mascota (Mantenimiento CRUD)
+   
     @PostMapping("/mascota/guardar")
     public String guardarMascota(@ModelAttribute("mascota") Mascota mascota, Principal principal) {
         Usuario cliente = usuarioService.buscarPorEmail(principal.getName());
@@ -54,27 +55,49 @@ public class ClienteController {
         return "redirect:/cliente/panel";
     }
 
-    // 4. Caso de Uso Transaccional: Formulario para agendar consulta
+    
     @GetMapping("/agenda/nuevo")
-    public String mostrarFormCita(Principal principal, Model model) {
+    public String mostrarFormCita(@RequestParam(name = "fecha", required = false) String fecha, Principal principal, Model model) {
         Usuario cliente = usuarioService.buscarPorEmail(principal.getName());
         List<Mascota> misMascotas = mascotaService.listarPorDueno(cliente.getId());
         
+        // ¡Aquí ocurre la magia! El servicio ahora recibirá la fecha real seleccionada
+        List<String> horariosDisponibles = consultaService.obtenerHorariosDisponibles(fecha);
+        
         model.addAttribute("consulta", new Consulta());
         model.addAttribute("mascotas", misMascotas);
+        model.addAttribute("horarios", horariosDisponibles);
+        model.addAttribute("fechaSeleccionada", fecha); 
+        
         return "cliente/agendar-consulta";
     }
 
-    // 5. Guardar Cita de manera transaccional (Ruta corregida para el formulario)
     @PostMapping("/agenda/guardar")
-    public String agendarCita(@ModelAttribute("consulta") Consulta consulta) {
-        // Forzamos que la consulta inicialice como PENDIENTE de forma segura antes de guardar
+    public String agendarCita(@ModelAttribute("consulta") Consulta consulta,
+                              @RequestParam("mascotaId") Long mascotaId,
+                              @RequestParam("fechaInput") String fechaStr,
+                              @RequestParam("horaInput") String horaStr) {
+        
+     
+        Mascota mascota = mascotaService.buscarPorId(mascotaId);
+        
+      
+        consulta.setMascota(mascota);
+        
+        
+        String combinacionFechaHora = fechaStr + "T" + horaStr + ":00";
+        LocalDateTime fechaHoraFinal = LocalDateTime.parse(combinacionFechaHora);
+        
+        consulta.setFechaHora(fechaHoraFinal);
         consulta.setEstado("PENDIENTE");
+        
+      
         consultaService.agendarCita(consulta);
+        
         return "redirect:/cliente/panel?agendaExito";
     }
 
-    // 6. Consultar historial clínico y de vacunación de una mascota
+  
     @GetMapping("/mascota/historial/{id}")
     public String verHistorialMascota(@PathVariable("id") Long id, Model model) {
         Mascota mascota = mascotaService.buscarPorId(id);

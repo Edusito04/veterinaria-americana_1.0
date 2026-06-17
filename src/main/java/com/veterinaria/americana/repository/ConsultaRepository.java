@@ -12,12 +12,28 @@ import java.util.List;
 @Repository
 public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
     
-    // Consulta 1: Historial médico de una mascota ordenado por fecha
+  
     List<Consulta> findByMascotaIdOrderByFechaHoraDesc(Long mascotaId);
+   
     
-    // Consulta 2: Agenda/Calendario del veterinario (Citas en un rango de tiempo, ej: hoy)
     List<Consulta> findByFechaHoraBetween(LocalDateTime inicio, LocalDateTime fin);
     
-    // Reporte 1: Citas atendidas en un rango de fechas
+   
     List<Consulta> findByEstadoAndFechaHoraBetween(String estado, LocalDateTime inicio, LocalDateTime fin);
+
+ 
+    @Query("SELECT COUNT(c) FROM Consulta c WHERE c.fechaHora >= :inicio AND c.fechaHora < :fin")
+    long contarCitasEnRango(@Param("inicio") LocalDateTime inicio, @Param("fin") LocalDateTime fin);
+
+
+    @Query("SELECT c.mascota.especie, COUNT(c) FROM Consulta c GROUP BY c.mascota.especie")
+    List<Object[]> contarCitasPorTipoMascota();
+
+
+    @Query("SELECT c.mascota.raza, COUNT(c) FROM Consulta c GROUP BY c.mascota.raza")
+    List<Object[]> contarCitasPorRazaMascota();
+    
+    
+    @Query("SELECT c FROM Consulta c WHERE c.fechaHora >= :inicio AND c.fechaHora <= :fin")
+    List<Consulta> buscarCitasDelDia(@Param("inicio") LocalDateTime inicio, @Param("fin") LocalDateTime fin);
 }

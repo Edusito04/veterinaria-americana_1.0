@@ -17,15 +17,15 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        // Buscamos el usuario en la base de datos por el correo ingresado en el formulario
+      
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con el email: " + email));
 
-        // Retornamos el objeto User de Spring Security con sus roles correspondientes
+        
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getPassword()) 
-                .roles(usuario.getRol().replace("ROLE_", "")) // Quita el prefijo si ya lo tiene para evitar duplicados
+                .roles(usuario.getRol().replace("ROLE_", "")) 
                 .build();
     }
 }

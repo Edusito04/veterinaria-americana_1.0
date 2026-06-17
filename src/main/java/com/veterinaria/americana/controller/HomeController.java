@@ -15,20 +15,20 @@ public class HomeController {
     @Autowired
     private UsuarioService usuarioService;
 
-    // Pagina Home vista pública
+  
     @GetMapping("/")
     public String home() {
-        return "home"; // Busca templates/home.html
+        return "home"; 
     }
 
-    // Pagina registro (Mostrar Formulario)
+    
     @GetMapping("/registro")
     public String mostrarFormularioRegistro(Model model) {
         model.addAttribute("usuario", new Usuario());
-        return "registro"; // Busca templates/registro.html
+        return "registro"; 
     }
 
-    // Procesar el registro del cliente
+    
     @PostMapping("/registro")
     public String registrarCliente(@ModelAttribute("usuario") Usuario usuario, Model model) {
         try {

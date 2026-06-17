@@ -17,19 +17,29 @@ public class AdminController {
     private ConsultaService consultaService;
 
     @GetMapping("/dashboard")
-    public String dashboardAdmin(Model model) {
-        List<Consulta> citasDelDia = consultaService.obtenerCitasDelDia();
+    public String dashboardAdmin(@RequestParam(name = "estado", required = false) String estado, Model model) {
+        
+        List<Consulta> citasDelDia = consultaService.obtenerCitasDelDia(estado);
         model.addAttribute("citas", citasDelDia);
+        
+  
+        model.addAttribute("estadoSeleccionado", estado != null ? estado : "TODOS");
+        
+  
+        model.addAttribute("totalHoy", consultaService.obtenerCantidadCitasHoy());
+        model.addAttribute("totalMes", consultaService.obtenerCantidadCitasMes());
+        model.addAttribute("reporteTipos", consultaService.obtenerReportePorTipo());
+        model.addAttribute("reporteRazas", consultaService.obtenerReportePorRaza());
+        
         return "admin/dashboard";
     }
-
     @GetMapping("/consulta/atender/{id}")
     public String mostrarFormAtencion(@PathVariable("id") Long id, Model model) {
         model.addAttribute("consultaId", id);
         return "admin/atender-consulta";
     }
 
-    // CORRECCIÓN AQUÍ: Cambiamos "historialVacunacion" por "vacunas" para enlazar directo con tu Service
+   
     @PostMapping("/consulta/atender/guardar")
     public String registrarAtencion(
             @RequestParam("consultaId") Long consultaId,
